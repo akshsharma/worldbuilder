@@ -3,7 +3,7 @@
  * Tables: DMG p.82 (XP thresholds by character level), p.274–275 (XP by CR),
  * p.82 (encounter multipliers by monster count, adjusted for party size).
  */
-import type { Difficulty } from './types';
+import type { Difficulty } from './types.ts';
 
 export const XP_THRESHOLDS: Record<number, Record<Difficulty, number>> = {
 	1: { easy: 25, medium: 50, hard: 75, deadly: 100 },

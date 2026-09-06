@@ -80,6 +80,21 @@ src/routes/worlds/[id]/ screens
   on a continent/region reuses the parent's elevation & coastline as the base (drill-in).
 - `PUT /api/worlds/:w/maps/:id` `{ mapData }` saves edits (validated per scale).
 
+## SRD creature catalog
+
+The encounter builder can pull creatures from the System Reference Document (5.1 / 2014 and
+5.2 / 2024). The catalog is imported from a local checkout of the 5etools data — it is not committed
+to this repo:
+
+```bash
+pnpm srd:import /path/to/5etools-src/data
+```
+
+Only entries flagged `srd` or `srd52` are kept (658 creatures). The importer is idempotent, resolves
+5etools markup into plain text, and stores each creature as a `srd_creatures` row that owns a
+`stat_blocks` row, so `encounter_creatures.stat_block_id` links straight to it. Search with
+`GET /api/srd/creatures?q=&cr=&crMin=&crMax=&type=&version=`.
+
 ## Tests
 
 ```bash

@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import type { PageServerLoad } from './$types';
 import { getDb } from '$lib/server/db';
 import * as s from '$lib/server/db/schema';
@@ -48,6 +48,12 @@ export const load: PageServerLoad = async ({ parent, params }) => {
 				.from(s.buildings)
 				.where(and(eq(s.buildings.worldId, world.id), eq(s.buildings.townId, row.townId)))
 		: [];
+	const sbIds = [
+		...new Set(creatures.map((c) => c.statBlockId).filter((x): x is number => x != null))
+	];
+	const statBlocks = sbIds.length
+		? await db.select().from(s.statBlocks).where(inArray(s.statBlocks.id, sbIds))
+		: [];
 	const sidebar: SidebarSpec = {
 		title: row.name,
 		sub: 'Encounter builder',
@@ -58,5 +64,5 @@ export const load: PageServerLoad = async ({ parent, params }) => {
 			generateHref: `/worlds/${world.id}/encounters/${id}?edit=1`
 		}
 	};
-	return { sidebar, row, refs, creatures, xp, npcsWithStats, hookNpc, buildings };
+	return { sidebar, row, refs, creatures, xp, npcsWithStats, hookNpc, buildings, statBlocks };
 };

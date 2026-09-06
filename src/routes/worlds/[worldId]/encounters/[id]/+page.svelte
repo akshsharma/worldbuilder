@@ -6,6 +6,8 @@
 	import Panel from '$lib/components/ui/Panel.svelte';
 	import EntityForm from '$lib/components/ui/EntityForm.svelte';
 	import DetailView from '$lib/components/ui/DetailView.svelte';
+	import SrdPicker from '$lib/components/ui/SrdPicker.svelte';
+	import StatBlockCard from '$lib/components/ui/StatBlockCard.svelte';
 	import { CR_OPTIONS, computeEncounterXp } from '$lib/domain/xp';
 	import { DIFFICULTIES, CREATURE_ROLES, type Difficulty } from '$lib/domain/types';
 
@@ -14,8 +16,11 @@
 	const apiBase = $derived(`/api/worlds/${data.world.id}/encounter/${data.row.id}`);
 	let editing = $state(page.url.searchParams.get('edit') === '1');
 	let err = $state('');
+	let busy = $state(false);
 	let draft = $state({ name: '', quantity: 1, challengeRating: '1', role: 'minion' as string });
 	let bossNpc = $state('');
+	let showPicker = $state(true);
+	let openStat = $state<number | null>(null);
 
 	// Live XP math on the client mirrors the server's recompute (same pure function).
 	const xp = $derived(
@@ -32,14 +37,19 @@
 	);
 	const maxXp = $derived(Math.max(xp.thresholds.deadly * 1.15, xp.adjustedXp * 1.05, 1));
 	const pct = (v: number) => `${Math.min(100, (v / maxXp) * 100).toFixed(1)}%`;
+	const statBlockOf = (id: number | null) => data.statBlocks.find((b) => b.id === id) ?? null;
+	const remainingXp = $derived(Math.max(0, xp.budget - xp.adjustedXp));
 
 	async function run(fn: () => Promise<unknown>) {
 		err = '';
+		busy = true;
 		try {
 			await fn();
 			await invalidateAll();
 		} catch (e) {
 			err = e instanceof Error ? e.message : String(e);
+		} finally {
+			busy = false;
 		}
 	}
 	const setDifficulty = (d: Difficulty) =>
@@ -68,6 +78,20 @@
 			});
 			bossNpc = '';
 		});
+	const addSrd = (
+		r: { name: string; statBlockId: number; challengeRating: string | null },
+		qty: number
+	) =>
+		run(async () => {
+			const crNum = r.challengeRating?.includes('/')
+				? Number(r.challengeRating.split('/')[0]) / Number(r.challengeRating.split('/')[1])
+				: Number(r.challengeRating);
+			const role = crNum >= data.row.partyLevel ? 'boss' : 'minion';
+			await api(`${apiBase}/creatures`, {
+				method: 'POST',
+				body: { name: r.name, quantity: qty, role, statBlockId: r.statBlockId }
+			});
+		});
 	const patchCreature = (id: number, body: Record<string, unknown>) =>
 		run(() => api(`${apiBase}/creatures/${id}`, { method: 'PATCH', body }));
 	const removeCreature = (id: number) =>
@@ -84,6 +108,8 @@
 		data.row.factionId ? data.refs.faction.find((f) => f.id === data.row.factionId)?.name : null
 	);
 	const ROLE_TONE: Record<string, string> = { boss: 'chip-violet', minion: 'chip-teal' };
+	const crLabel = (cr: string | null) =>
+		cr === '0.125' ? '1/8' : cr === '0.25' ? '1/4' : cr === '0.5' ? '1/2' : (cr ?? '—');
 </script>
 
 <PageHeader
@@ -164,7 +190,9 @@
 	</div>
 	<p class="text-[11px] text-text-dim">
 		Solid bar = raw creature XP. Tinted band = the encounter multiplier's contribution. The marker
-		is the adjusted total compared against the thresholds.
+		is the adjusted total compared against the thresholds. {remainingXp > 0
+			? `${fmt(remainingXp)} xp of budget left before the multiplier.`
+			: 'Budget spent.'}
 	</p>
 </Panel>
 
@@ -178,67 +206,84 @@
 					><span></span>
 				</div>
 				{#each data.creatures as c (c.id)}
-					<div
-						class="grid grid-cols-[1fr_70px_80px_90px_60px_30px] items-center gap-2 border-b border-border-soft px-1 py-[6px]"
-					>
-						<input
-							class="field-input !py-[5px]"
-							value={c.name}
-							onchange={(e) => patchCreature(c.id, { name: e.currentTarget.value })}
-						/>
-						<input
-							class="field-input !py-[5px]"
-							type="number"
-							min="1"
-							value={c.quantity}
-							onchange={(e) => patchCreature(c.id, { quantity: Number(e.currentTarget.value) })}
-						/>
-						<select
-							class="field-input !py-[5px]"
-							value={c.challengeRating ?? ''}
-							onchange={(e) =>
-								patchCreature(c.id, { challengeRating: e.currentTarget.value || null })}
-							><option value="">—</option>{#each CR_OPTIONS as cr (cr)}<option value={cr}
-									>{cr}</option
-								>{/each}</select
+					{@const sb = statBlockOf(c.statBlockId)}
+					<div class="border-b border-border-soft">
+						<div
+							class="grid grid-cols-[1fr_70px_80px_90px_60px_30px] items-center gap-2 px-1 py-[6px]"
 						>
-						<select
-							class="field-input !py-[5px] {ROLE_TONE[c.role ?? ''] ?? ''}"
-							value={c.role ?? ''}
-							onchange={(e) => patchCreature(c.id, { role: e.currentTarget.value || null })}
-							><option value="">—</option>{#each CREATURE_ROLES as r (r)}<option value={r}
-									>{r}</option
-								>{/each}</select
-						>
-						<span class="mono text-right text-[11px]"
-							>{c.role === 'ally' || c.role === 'hazard'
-								? '—'
-								: fmt(
-										computeEncounterXp(
-											[{ challengeRating: c.challengeRating, quantity: c.quantity ?? 1 }],
-											1,
-											1,
-											'easy'
-										).baseXp
-									)}</span
-						>
-						<button
-							type="button"
-							class="opacity-50 hover:opacity-100"
-							onclick={() => removeCreature(c.id)}
-							aria-label="Remove">×</button
-						>
+							<div class="flex min-w-0 items-center gap-[6px]">
+								<input
+									class="field-input min-w-0 !py-[5px]"
+									value={c.name}
+									onchange={(e) => patchCreature(c.id, { name: e.currentTarget.value })}
+								/>
+								{#if sb}<button
+										type="button"
+										class="chip shrink-0 !text-[9.5px]"
+										class:chip-teal={openStat === c.id}
+										title="Show stat block"
+										onclick={() => (openStat = openStat === c.id ? null : c.id)}>stat</button
+									>{/if}
+							</div>
+							<input
+								class="field-input !py-[5px]"
+								type="number"
+								min="1"
+								value={c.quantity}
+								onchange={(e) => patchCreature(c.id, { quantity: Number(e.currentTarget.value) })}
+							/>
+							<select
+								class="field-input !py-[5px]"
+								value={c.challengeRating ?? ''}
+								onchange={(e) =>
+									patchCreature(c.id, { challengeRating: e.currentTarget.value || null })}
+								><option value="">—</option>{#each CR_OPTIONS as cr (cr)}<option value={cr}
+										>{crLabel(cr)}</option
+									>{/each}</select
+							>
+							<select
+								class="field-input !py-[5px] {ROLE_TONE[c.role ?? ''] ?? ''}"
+								value={c.role ?? ''}
+								onchange={(e) => patchCreature(c.id, { role: e.currentTarget.value || null })}
+								><option value="">—</option>{#each CREATURE_ROLES as r (r)}<option value={r}
+										>{r}</option
+									>{/each}</select
+							>
+							<span class="mono text-right text-[11px]"
+								>{c.role === 'ally' || c.role === 'hazard'
+									? '—'
+									: fmt(
+											computeEncounterXp(
+												[{ challengeRating: c.challengeRating, quantity: c.quantity ?? 1 }],
+												1,
+												1,
+												'easy'
+											).baseXp
+										)}</span
+							>
+							<button
+								type="button"
+								class="opacity-50 hover:opacity-100"
+								onclick={() => removeCreature(c.id)}
+								aria-label="Remove">×</button
+							>
+						</div>
+						{#if sb && openStat === c.id}
+							<div class="glass-card mx-1 mb-[8px] p-[12px]">
+								<StatBlockCard block={sb} title={c.name} />
+							</div>
+						{/if}
 					</div>
 				{/each}
 				<div class="grid grid-cols-[1fr_70px_80px_90px_auto] items-center gap-2 px-1">
 					<input
 						class="field-input !py-[5px]"
-						placeholder="Creature name"
+						placeholder="Custom creature name"
 						bind:value={draft.name}
 					/>
 					<input class="field-input !py-[5px]" type="number" min="1" bind:value={draft.quantity} />
 					<select class="field-input !py-[5px]" bind:value={draft.challengeRating}
-						>{#each CR_OPTIONS as cr (cr)}<option value={cr}>{cr}</option>{/each}</select
+						>{#each CR_OPTIONS as cr (cr)}<option value={cr}>{crLabel(cr)}</option>{/each}</select
 					>
 					<select class="field-input !py-[5px]" bind:value={draft.role}
 						>{#each CREATURE_ROLES as r (r)}<option value={r}>{r}</option>{/each}</select
@@ -246,7 +291,7 @@
 					<button
 						type="button"
 						class="btn btn-dashed btn-sm"
-						disabled={!draft.name}
+						disabled={!draft.name || busy}
 						onclick={addCreature}>+ Add creature</button
 					>
 				</div>
@@ -254,11 +299,14 @@
 					<select class="field-input flex-1 !py-[5px]" bind:value={bossNpc}
 						><option value="">— NPC with a stat block —</option
 						>{#each data.npcsWithStats as n (n.id)}<option value={String(n.id)}
-								>{n.name} · CR {n.cr ?? '?'}</option
+								>{n.name} · CR {crLabel(n.cr)}</option
 							>{/each}</select
 					>
-					<button type="button" class="btn btn-dashed btn-sm" disabled={!bossNpc} onclick={addBoss}
-						>+ Add NPC as boss</button
+					<button
+						type="button"
+						class="btn btn-dashed btn-sm"
+						disabled={!bossNpc || busy}
+						onclick={addBoss}>+ Add NPC as boss</button
 					>
 				</div>
 			</div>
@@ -331,3 +379,17 @@
 		{/if}
 	</div>
 </div>
+
+<Panel eyebrow="Add from the SRD · 2014 + 2024 creature catalog">
+	{#snippet right()}
+		<span class="mono text-[10.5px] text-text-muted"
+			>picks at or above party level default to boss</span
+		>
+		<button type="button" class="btn btn-sm" onclick={() => (showPicker = !showPicker)}
+			>{showPicker ? 'Hide' : 'Show'}</button
+		>
+	{/snippet}
+	{#if showPicker}
+		<SrdPicker onPick={addSrd} suggestedCr={data.row.partyLevel} {busy} />
+	{/if}
+</Panel>

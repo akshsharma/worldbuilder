@@ -8,6 +8,13 @@
       "when": 1788715698100,
       "tag": "0000_lowly_shadow_king",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1788735113216,
+      "tag": "0001_light_reptil",
+      "breakpoints": true
     }
   ]
 }

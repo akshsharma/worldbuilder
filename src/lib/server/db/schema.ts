@@ -14,6 +14,7 @@ import {
 	boolean,
 	primaryKey,
 	index,
+	uniqueIndex,
 	check,
 	type AnyPgColumn
 } from 'drizzle-orm/pg-core';
@@ -286,6 +287,43 @@ export const statBlocks = pgTable('stat_blocks', {
 	legendaryActions: jsonArray<StatAction>('legendary_actions')
 });
 
+// ---------- SRD CREATURE CATALOG (reference data, not world-scoped) ----------
+// Imported from the 5etools bestiary, SRD 5.1 (2014) + SRD 5.2 (2024) entries only.
+// Each row owns a stat_blocks row so encounter_creatures / npcs can link to it.
+export const srdCreatures = pgTable(
+	'srd_creatures',
+	{
+		id: serial('id').primaryKey(),
+		name: text('name').notNull(),
+		source: text('source').notNull(),
+		page: integer('page'),
+		srdVersion: text('srd_version').notNull(),
+		size: text('size').notNull(),
+		creatureType: text('creature_type').notNull(),
+		typeTags: jsonArray<string>('type_tags'),
+		alignment: text('alignment'),
+		challengeRating: text('challenge_rating'),
+		xp: integer('xp').notNull().default(0),
+		environment: jsonArray<string>('environment'),
+		resist: jsonArray<string>('resist'),
+		immune: jsonArray<string>('immune'),
+		vulnerable: jsonArray<string>('vulnerable'),
+		conditionImmune: jsonArray<string>('condition_immune'),
+		bonusActions: jsonArray<StatAction>('bonus_actions'),
+		reactions: jsonArray<StatAction>('reactions'),
+		acNote: text('ac_note'),
+		isNamedCreature: boolean('is_named_creature').default(false),
+		statBlockId: integer('stat_block_id')
+			.notNull()
+			.references(() => statBlocks.id, { onDelete: 'cascade' })
+	},
+	(t) => [
+		uniqueIndex('idx_srd_creatures_name_source').on(t.name, t.source),
+		index('idx_srd_creatures_cr').on(t.challengeRating),
+		index('idx_srd_creatures_type').on(t.creatureType)
+	]
+);
+
 // ---------- NPCs ----------
 export const npcs = pgTable(
 	'npcs',
@@ -466,4 +504,5 @@ export type Encounter = typeof encounters.$inferSelect;
 export type EncounterCreature = typeof encounterCreatures.$inferSelect;
 export type MapArea = typeof mapAreas.$inferSelect;
 export type MapRow = typeof maps.$inferSelect;
+export type SrdCreature = typeof srdCreatures.$inferSelect;
 export type GenerationLogRow = typeof generationLog.$inferSelect;
