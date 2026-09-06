@@ -136,7 +136,7 @@
 
 	{#if editingEra !== null}
 		<div
-			class="glass-card grid grid-cols-[1fr_90px_90px_2fr_auto_auto_auto] items-center gap-[8px] p-[12px] max-[1100px]:grid-cols-2"
+			class="glass-card grid grid-cols-[1fr_90px_90px_2fr_auto_auto_auto] items-center gap-[8px] p-[12px] max-[1100px]:grid-cols-2 max-[640px]:grid-cols-1"
 		>
 			<input class="field-input" bind:value={eraEdit.name} placeholder="Era name" />
 			<input class="field-input" type="number" bind:value={eraEdit.startYear} placeholder="start" />
@@ -196,7 +196,7 @@
 
 <Panel eyebrow="Add era">
 	<div
-		class="grid grid-cols-[1fr_90px_90px_2fr_auto] items-center gap-[8px] max-[1100px]:grid-cols-2"
+		class="grid grid-cols-[1fr_90px_90px_2fr_auto] items-center gap-[8px] max-[1100px]:grid-cols-2 max-[640px]:grid-cols-1"
 	>
 		<input class="field-input" bind:value={eraDraft.name} placeholder="Era name" />
 		<input class="field-input" type="number" bind:value={eraDraft.startYear} placeholder="start" />

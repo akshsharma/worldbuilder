@@ -23,7 +23,7 @@
 		<a href="{base}/encounters/new" class="btn btn-gradient no-underline">New encounter</a>
 	</section>
 {:else}
-	<div class="grid grid-cols-3 gap-[14px] max-[1100px]:grid-cols-2">
+	<div class="grid grid-cols-3 gap-[14px] max-[1100px]:grid-cols-2 max-[640px]:grid-cols-1">
 		{#each data.rows as e (e.id)}
 			<a
 				href="{base}/encounters/{e.id}"

@@ -21,7 +21,7 @@
 </script>
 
 <nav
-	class="chrome-2 relative z-10 flex h-[56px] items-center gap-[14px] overflow-x-auto border-b border-border px-5"
+	class="chrome-2 relative z-10 flex h-[56px] w-full min-w-0 items-center gap-[14px] overflow-x-auto border-b border-border px-5"
 >
 	<a href={base} class="flex flex-col gap-[5px] px-[2px] py-[6px] text-text-primary no-underline">
 		<span class="text-[12.5px] font-medium">Dashboard</span>

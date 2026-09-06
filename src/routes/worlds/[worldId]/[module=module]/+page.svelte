@@ -39,7 +39,7 @@
 		</div>
 	</section>
 {:else}
-	<div class="grid grid-cols-3 gap-[14px] max-[1100px]:grid-cols-2">
+	<div class="grid grid-cols-3 gap-[14px] max-[1100px]:grid-cols-2 max-[640px]:grid-cols-1">
 		{#each data.rows as row (row.id)}
 			<a
 				href="{base}/{row.id}"

@@ -306,7 +306,11 @@
 		</div>
 	{/if}
 
-	<div class="grid gap-[14px]" class:grid-cols-2={!compact} class:grid-cols-1={compact}>
+	<div
+		class="grid gap-[14px] max-[640px]:!grid-cols-1"
+		class:grid-cols-2={!compact}
+		class:grid-cols-1={compact}
+	>
 		{#each def.fields as f (f.key)}
 			<div class:col-span-2={!compact && (f.kind === 'textarea' || f.kind === 'locations')}>
 				<AiField

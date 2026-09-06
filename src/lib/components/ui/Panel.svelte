@@ -25,12 +25,12 @@
 	class:panel-teal={tint === 'teal'}
 >
 	{#if eyebrow || title || right}
-		<header class="flex items-start justify-between gap-3">
+		<header class="flex flex-wrap items-start justify-between gap-3">
 			<div class="flex min-w-0 flex-col gap-[6px]">
 				{#if eyebrow}<span class="eyebrow">{eyebrow}</span>{/if}
 				{#if title}<h2 class="font-heading text-[25px] leading-[1.2]">{title}</h2>{/if}
 			</div>
-			{#if right}<div class="flex shrink-0 items-center gap-2">{@render right()}</div>{/if}
+			{#if right}<div class="flex min-w-0 flex-wrap items-center gap-2">{@render right()}</div>{/if}
 		</header>
 	{/if}
 	{@render children?.()}

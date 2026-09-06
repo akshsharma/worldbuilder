@@ -54,13 +54,17 @@
 
 <svelte:window onkeydown={onKey} />
 
-<div class="chrome relative z-20 flex h-[54px] items-center gap-[18px] border-b border-border px-5">
+<div
+	class="chrome relative z-20 flex h-[54px] items-center gap-[18px] border-b border-border px-5 max-[640px]:gap-[10px] max-[640px]:px-3"
+>
 	<a href="/" class="flex items-center gap-[10px] text-text-primary no-underline">
 		<span
 			class="h-[22px] w-[22px] rounded-[6px]"
 			style="background: linear-gradient(140deg, var(--color-accent), var(--color-accent-2))"
 		></span>
-		<span class="font-heading text-[14px] !font-medium tracking-[.01em]">World Builder</span>
+		<span class="font-heading text-[14px] !font-medium tracking-[.01em] max-[640px]:hidden"
+			>World Builder</span
+		>
 	</a>
 
 	<div class="relative">
@@ -94,7 +98,7 @@
 		{/if}
 	</div>
 
-	<div class="flex flex-1 justify-center">
+	<div class="flex flex-1 justify-center max-[640px]:hidden">
 		<button
 			type="button"
 			class="flex w-[340px] max-w-full cursor-text items-center gap-[9px] rounded-[var(--radius-control)] border border-border bg-surface-2 px-3 py-[6px] text-left text-[12.5px] text-text-dim"
@@ -122,7 +126,7 @@
 		{/each}
 	</div>
 	<div
-		class="h-[26px] w-[26px] rounded-full border border-border bg-surface"
+		class="h-[26px] w-[26px] rounded-full border border-border bg-surface max-[640px]:hidden"
 		title="Single-user v1 — no login"
 	></div>
 </div>

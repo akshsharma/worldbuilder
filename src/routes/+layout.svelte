@@ -12,9 +12,11 @@
 <svelte:head><link rel="icon" href={favicon} /><title>World Builder</title></svelte:head>
 
 <Blobs />
-<div class="relative z-[1] grid h-full min-h-0 grid-rows-[54px_1fr]">
+<div
+	class="relative z-[1] grid h-full min-h-0 w-full min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[54px_1fr]"
+>
 	<TopRail worlds={data.worlds} {activeWorldId} />
-	<div class="flex min-h-0 flex-col">
+	<div class="flex min-h-0 min-w-0 flex-col">
 		{@render children()}
 	</div>
 </div>

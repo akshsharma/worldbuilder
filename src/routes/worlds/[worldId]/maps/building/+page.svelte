@@ -236,7 +236,9 @@
 		</div>
 	</Panel>
 	<Panel eyebrow="New building">
-		<div class="grid grid-cols-[1fr_120px_1fr_auto] items-end gap-[8px] max-[1100px]:grid-cols-2">
+		<div
+			class="grid grid-cols-[1fr_120px_1fr_auto] items-end gap-[8px] max-[1100px]:grid-cols-2 max-[640px]:grid-cols-1"
+		>
 			<label class="flex flex-col gap-1"
 				><span class="text-[11.5px] font-medium">Name</span><input
 					class="field-input"

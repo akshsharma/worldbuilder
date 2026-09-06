@@ -170,87 +170,98 @@
 
 <div class="grid grid-cols-[1.3fr_0.7fr] gap-5 max-[1100px]:grid-cols-1">
 	<Panel eyebrow="Creatures">
-		<div class="eyebrow grid grid-cols-[1fr_70px_80px_90px_60px_30px] gap-2 px-1">
-			<span>creature</span><span>qty</span><span>cr</span><span>role</span><span class="text-right"
-				>xp</span
-			><span></span>
-		</div>
-		{#each data.creatures as c (c.id)}
-			<div
-				class="grid grid-cols-[1fr_70px_80px_90px_60px_30px] items-center gap-2 border-b border-border-soft px-1 py-[6px]"
-			>
-				<input
-					class="field-input !py-[5px]"
-					value={c.name}
-					onchange={(e) => patchCreature(c.id, { name: e.currentTarget.value })}
-				/>
-				<input
-					class="field-input !py-[5px]"
-					type="number"
-					min="1"
-					value={c.quantity}
-					onchange={(e) => patchCreature(c.id, { quantity: Number(e.currentTarget.value) })}
-				/>
-				<select
-					class="field-input !py-[5px]"
-					value={c.challengeRating ?? ''}
-					onchange={(e) => patchCreature(c.id, { challengeRating: e.currentTarget.value || null })}
-					><option value="">—</option>{#each CR_OPTIONS as cr (cr)}<option value={cr}>{cr}</option
-						>{/each}</select
-				>
-				<select
-					class="field-input !py-[5px] {ROLE_TONE[c.role ?? ''] ?? ''}"
-					value={c.role ?? ''}
-					onchange={(e) => patchCreature(c.id, { role: e.currentTarget.value || null })}
-					><option value="">—</option>{#each CREATURE_ROLES as r (r)}<option value={r}>{r}</option
-						>{/each}</select
-				>
-				<span class="mono text-right text-[11px]"
-					>{c.role === 'ally' || c.role === 'hazard'
-						? '—'
-						: fmt(
-								computeEncounterXp(
-									[{ challengeRating: c.challengeRating, quantity: c.quantity ?? 1 }],
-									1,
-									1,
-									'easy'
-								).baseXp
-							)}</span
-				>
-				<button
-					type="button"
-					class="opacity-50 hover:opacity-100"
-					onclick={() => removeCreature(c.id)}
-					aria-label="Remove">×</button
-				>
+		<div class="min-w-0 overflow-x-auto">
+			<div class="flex min-w-[560px] flex-col gap-[8px]">
+				<div class="eyebrow grid grid-cols-[1fr_70px_80px_90px_60px_30px] gap-2 px-1">
+					<span>creature</span><span>qty</span><span>cr</span><span>role</span><span
+						class="text-right">xp</span
+					><span></span>
+				</div>
+				{#each data.creatures as c (c.id)}
+					<div
+						class="grid grid-cols-[1fr_70px_80px_90px_60px_30px] items-center gap-2 border-b border-border-soft px-1 py-[6px]"
+					>
+						<input
+							class="field-input !py-[5px]"
+							value={c.name}
+							onchange={(e) => patchCreature(c.id, { name: e.currentTarget.value })}
+						/>
+						<input
+							class="field-input !py-[5px]"
+							type="number"
+							min="1"
+							value={c.quantity}
+							onchange={(e) => patchCreature(c.id, { quantity: Number(e.currentTarget.value) })}
+						/>
+						<select
+							class="field-input !py-[5px]"
+							value={c.challengeRating ?? ''}
+							onchange={(e) =>
+								patchCreature(c.id, { challengeRating: e.currentTarget.value || null })}
+							><option value="">—</option>{#each CR_OPTIONS as cr (cr)}<option value={cr}
+									>{cr}</option
+								>{/each}</select
+						>
+						<select
+							class="field-input !py-[5px] {ROLE_TONE[c.role ?? ''] ?? ''}"
+							value={c.role ?? ''}
+							onchange={(e) => patchCreature(c.id, { role: e.currentTarget.value || null })}
+							><option value="">—</option>{#each CREATURE_ROLES as r (r)}<option value={r}
+									>{r}</option
+								>{/each}</select
+						>
+						<span class="mono text-right text-[11px]"
+							>{c.role === 'ally' || c.role === 'hazard'
+								? '—'
+								: fmt(
+										computeEncounterXp(
+											[{ challengeRating: c.challengeRating, quantity: c.quantity ?? 1 }],
+											1,
+											1,
+											'easy'
+										).baseXp
+									)}</span
+						>
+						<button
+							type="button"
+							class="opacity-50 hover:opacity-100"
+							onclick={() => removeCreature(c.id)}
+							aria-label="Remove">×</button
+						>
+					</div>
+				{/each}
+				<div class="grid grid-cols-[1fr_70px_80px_90px_auto] items-center gap-2 px-1">
+					<input
+						class="field-input !py-[5px]"
+						placeholder="Creature name"
+						bind:value={draft.name}
+					/>
+					<input class="field-input !py-[5px]" type="number" min="1" bind:value={draft.quantity} />
+					<select class="field-input !py-[5px]" bind:value={draft.challengeRating}
+						>{#each CR_OPTIONS as cr (cr)}<option value={cr}>{cr}</option>{/each}</select
+					>
+					<select class="field-input !py-[5px]" bind:value={draft.role}
+						>{#each CREATURE_ROLES as r (r)}<option value={r}>{r}</option>{/each}</select
+					>
+					<button
+						type="button"
+						class="btn btn-dashed btn-sm"
+						disabled={!draft.name}
+						onclick={addCreature}>+ Add creature</button
+					>
+				</div>
+				<div class="flex items-center gap-2 px-1">
+					<select class="field-input flex-1 !py-[5px]" bind:value={bossNpc}
+						><option value="">— NPC with a stat block —</option
+						>{#each data.npcsWithStats as n (n.id)}<option value={String(n.id)}
+								>{n.name} · CR {n.cr ?? '?'}</option
+							>{/each}</select
+					>
+					<button type="button" class="btn btn-dashed btn-sm" disabled={!bossNpc} onclick={addBoss}
+						>+ Add NPC as boss</button
+					>
+				</div>
 			</div>
-		{/each}
-		<div class="grid grid-cols-[1fr_70px_80px_90px_auto] items-center gap-2 px-1">
-			<input class="field-input !py-[5px]" placeholder="Creature name" bind:value={draft.name} />
-			<input class="field-input !py-[5px]" type="number" min="1" bind:value={draft.quantity} />
-			<select class="field-input !py-[5px]" bind:value={draft.challengeRating}
-				>{#each CR_OPTIONS as cr (cr)}<option value={cr}>{cr}</option>{/each}</select
-			>
-			<select class="field-input !py-[5px]" bind:value={draft.role}
-				>{#each CREATURE_ROLES as r (r)}<option value={r}>{r}</option>{/each}</select
-			>
-			<button
-				type="button"
-				class="btn btn-dashed btn-sm"
-				disabled={!draft.name}
-				onclick={addCreature}>+ Add creature</button
-			>
-		</div>
-		<div class="flex items-center gap-2 px-1">
-			<select class="field-input flex-1 !py-[5px]" bind:value={bossNpc}
-				><option value="">— NPC with a stat block —</option
-				>{#each data.npcsWithStats as n (n.id)}<option value={String(n.id)}
-						>{n.name} · CR {n.cr ?? '?'}</option
-					>{/each}</select
-			>
-			<button type="button" class="btn btn-dashed btn-sm" disabled={!bossNpc} onclick={addBoss}
-				>+ Add NPC as boss</button
-			>
 		</div>
 		{#if err}<p class="text-[12px]" style="color: var(--color-danger)">{err}</p>{/if}
 	</Panel>

@@ -23,7 +23,9 @@
 <header class="flex flex-wrap items-start justify-between gap-4">
 	<div class="flex min-w-0 flex-col gap-[10px]">
 		<div class="flex flex-wrap items-baseline gap-3">
-			<h1 class="font-heading text-[34px] leading-[1.1]">{data.world.name}</h1>
+			<h1 class="font-heading text-[34px] leading-[1.1] max-[640px]:text-[27px]">
+				{data.world.name}
+			</h1>
 			<span class="chip">world_id {data.world.id}</span>
 		</div>
 		<div class="flex flex-wrap items-center gap-[8px]">
@@ -53,7 +55,9 @@
 	{#snippet right()}<span class="mono text-[10.5px] text-text-muted"
 			>{data.populated} of 8 modules populated</span
 		>{/snippet}
-	<div class="flex items-stretch gap-0 max-[1100px]:grid max-[1100px]:grid-cols-4">
+	<div
+		class="flex items-stretch gap-0 max-[1100px]:grid max-[1100px]:grid-cols-4 max-[640px]:grid-cols-2"
+	>
 		{#each CHAIN as c, i (c.key)}
 			<a
 				href="{base}/{c.route}"
@@ -108,7 +112,7 @@
 		{#snippet right()}<span class="mono text-[10.5px]" style="color: var(--color-accent-2)"
 				>procedural</span
 			>{/snippet}
-		<div class="grid grid-cols-2 gap-[10px]">
+		<div class="grid grid-cols-2 gap-[10px] max-[640px]:grid-cols-1">
 			<a
 				href="{base}/maps/hex"
 				class="relative col-span-2 h-[132px] overflow-hidden rounded-[var(--radius-card)] border border-border no-underline hover:brightness-110"
@@ -195,7 +199,7 @@
 				Recent NPCs, encounters, eras and maps will appear here.
 			</p>
 		{/if}
-		<div class="grid grid-cols-2 gap-[10px]">
+		<div class="grid grid-cols-2 gap-[10px] max-[640px]:grid-cols-1">
 			{#each data.recents as r (r.href)}
 				<a
 					href="{base}/{r.href}"

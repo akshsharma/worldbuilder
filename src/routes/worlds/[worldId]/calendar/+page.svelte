@@ -107,7 +107,7 @@
 
 {#if editing}
 	<Panel eyebrow="Calendar definition">
-		<div class="grid grid-cols-4 gap-[12px] max-[1100px]:grid-cols-2">
+		<div class="grid grid-cols-4 gap-[12px] max-[1100px]:grid-cols-2 max-[640px]:grid-cols-1">
 			<label class="col-span-2 flex flex-col gap-1"
 				><span class="text-[11.5px] font-medium">Name</span><input
 					class="field-input"
@@ -173,7 +173,7 @@
 {/if}
 
 {#if data.calendar}
-	<div class="grid grid-cols-4 gap-[14px] max-[1100px]:grid-cols-2">
+	<div class="grid grid-cols-4 gap-[14px] max-[1100px]:grid-cols-2 max-[640px]:grid-cols-1">
 		{#each data.calendar.months as m, mi (mi)}
 			{@const hds = data.calendar.holyDays.filter((h) => h.monthIndex === mi)}
 			<div class="glass-card flex flex-col gap-[10px] p-[14px]">
@@ -222,7 +222,7 @@
 
 	<Panel eyebrow="Add holy day">
 		<div
-			class="grid grid-cols-[1fr_1fr_140px_90px_auto] items-end gap-[8px] max-[1100px]:grid-cols-2"
+			class="grid grid-cols-[1fr_1fr_140px_90px_auto] items-end gap-[8px] max-[1100px]:grid-cols-2 max-[640px]:grid-cols-1"
 		>
 			<label class="flex flex-col gap-1"
 				><span class="text-[11.5px] font-medium">Name</span><input
