@@ -56,7 +56,7 @@ async function getJson(url: string, accessToken: string): Promise<Record<string,
 		headers: {
 			authorization: `Bearer ${accessToken}`,
 			accept: 'application/json',
-			'user-agent': 'world-builder'
+			'user-agent': 'hollowmark'
 		}
 	});
 	if (!res.ok) throw new Error(`Profile request failed (${res.status})`);

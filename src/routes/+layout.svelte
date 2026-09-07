@@ -1,6 +1,5 @@
 <script lang="ts">
 	import './layout.css';
-	import favicon from '$lib/assets/favicon.svg';
 	import Blobs from '$lib/components/shell/Blobs.svelte';
 	import TopRail from '$lib/components/shell/TopRail.svelte';
 	import { page } from '$app/state';
@@ -9,7 +8,7 @@
 	const activeWorldId = $derived(page.params.worldId ? Number(page.params.worldId) : null);
 </script>
 
-<svelte:head><link rel="icon" href={favicon} /><title>World Builder</title></svelte:head>
+<svelte:head><title>Hollowmark</title></svelte:head>
 
 <Blobs />
 <div

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import Logo from '$lib/components/ui/Logo.svelte';
 	let { data, form } = $props();
 	// svelte-ignore state_referenced_locally
 	let mode = $state<'login' | 'signup'>(data.initialMode);
@@ -15,7 +16,7 @@
 </script>
 
 <svelte:head
-	><title>{mode === 'login' ? 'Sign in' : 'Create account'} · World Builder</title></svelte:head
+	><title>{mode === 'login' ? 'Sign in' : 'Create account'} · Hollowmark</title></svelte:head
 >
 
 <div class="flex flex-1 items-center justify-center overflow-y-auto p-6">
@@ -24,11 +25,8 @@
 		style="border-radius: 16px; backdrop-filter: blur(20px)"
 	>
 		<div class="flex items-center gap-[10px]">
-			<span
-				class="h-[22px] w-[22px] rounded-[6px]"
-				style="background: linear-gradient(140deg, var(--color-accent), var(--color-accent-2))"
-			></span>
-			<span class="font-heading text-[14px] !font-medium tracking-[.01em]">World Builder</span>
+			<Logo size={22} />
+			<span class="font-heading text-[14px] !font-medium tracking-[.01em]">Hollowmark</span>
 		</div>
 
 		<div

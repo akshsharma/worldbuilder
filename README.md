@@ -1,4 +1,6 @@
-# AI World Builder
+# Hollowmark
+
+_(AI world builder)_
 
 A 5e D&D world-building assistant whose whole point is **internal consistency**: every generated
 thing (deity, event, kingdom, faction, town, NPC, encounter) is prompted with the modules to its left

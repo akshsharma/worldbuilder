@@ -1,0 +1,14 @@
+{
+	"name": "Hollowmark",
+	"short_name": "Hollowmark",
+	"description": "A 5e world-building assistant whose generated content stays consistent with itself.",
+	"start_url": "/",
+	"display": "standalone",
+	"background_color": "#0a0b11",
+	"theme_color": "#1b1f2b",
+	"icons": [
+		{ "src": "/hollowmark-icon.svg", "sizes": "any", "type": "image/svg+xml" },
+		{ "src": "/hollowmark-180.png", "sizes": "180x180", "type": "image/png" },
+		{ "src": "/hollowmark-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+	]
+}

@@ -3,6 +3,7 @@
 	import { THEMES, type Theme } from '$lib/domain/types';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
+	import Logo from '$lib/components/ui/Logo.svelte';
 
 	let {
 		worlds,
@@ -65,12 +66,9 @@
 	class="chrome relative z-20 flex h-[54px] items-center gap-[18px] border-b border-border px-5 max-[640px]:gap-[10px] max-[640px]:px-3"
 >
 	<a href="/" class="flex items-center gap-[10px] text-text-primary no-underline">
-		<span
-			class="h-[22px] w-[22px] rounded-[6px]"
-			style="background: linear-gradient(140deg, var(--color-accent), var(--color-accent-2))"
-		></span>
+		<Logo size={22} />
 		<span class="font-heading text-[14px] !font-medium tracking-[.01em] max-[640px]:hidden"
-			>World Builder</span
+			>Hollowmark</span
 		>
 	</a>
 

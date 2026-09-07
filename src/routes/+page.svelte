@@ -1,5 +1,6 @@
 <script lang="ts">
 	import LandingHex from '$lib/components/LandingHex.svelte';
+	import Logo from '$lib/components/ui/Logo.svelte';
 	import { CHAIN } from '$lib/domain/entities';
 
 	const features = [
@@ -44,7 +45,7 @@
 </script>
 
 <svelte:head>
-	<title>World Builder</title>
+	<title>Hollowmark · consistent 5e world building</title>
 	<meta
 		name="description"
 		content="A 5e world-building assistant whose generated content stays consistent with itself — plus procedural maps at every scale."
@@ -58,12 +59,16 @@
 		<!-- Hero -->
 		<section class="grid grid-cols-[1.05fr_1fr] items-center gap-[40px] max-[900px]:grid-cols-1">
 			<div class="flex flex-col gap-[22px]">
-				<span class="eyebrow">5e world building · consistency first</span>
+				<div class="flex items-center gap-[12px]">
+					<Logo size={40} /><span class="eyebrow"
+						>Hollowmark · 5e world building · consistency first</span
+					>
+				</div>
 				<h1 class="font-heading text-[54px] leading-[1.02] max-[640px]:text-[38px]">
 					A world that remembers what it already said.
 				</h1>
 				<p class="max-w-[46ch] text-[15px] leading-[1.65] text-text-muted">
-					World Builder is an AI-assisted setting generator for fifth-edition campaigns. Gods,
+					Hollowmark is an AI-assisted setting generator for fifth-edition campaigns. Gods,
 					calendars, history, kingdoms, factions, towns, NPCs and encounters are generated in
 					dependency order, so every new piece fits the ones before it.
 				</p>
@@ -181,8 +186,8 @@
 			class="flex flex-wrap items-center justify-between gap-3 border-t border-border-soft pt-[18px]"
 		>
 			<span class="mono text-[10.5px] text-text-dim"
-				>World Builder · fifth-edition SRD content under its open license · not affiliated with
-				Wizards of the Coast</span
+				>Hollowmark · fifth-edition SRD content under its open license · not affiliated with Wizards
+				of the Coast</span
 			>
 			<span class="mono text-[10.5px] text-text-dim">glass · light · fantasy themes ↑</span>
 		</footer>
