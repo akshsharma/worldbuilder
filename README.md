@@ -47,6 +47,24 @@ ANTHROPIC_API_KEY="sk-ant-..."
 # ANTHROPIC_MODEL="claude-opus-5"   # default
 ```
 
+## Accounts & sign-in
+
+Every world belongs to the account that created it; nobody else can list, open, edit, or delete it
+(other users get a 404, not a 403, so ids don't leak). Sign-in is OAuth only — there are no
+passwords. Enable a provider by setting its env vars; the callback URL is
+`{origin}/auth/{provider}/callback`:
+
+```
+GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET     # GitHub OAuth app
+GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET     # Google OAuth client (web)
+AUTH_DEV_LOGIN=true                          # local-only "dev" account, never in production
+```
+
+Sessions are database-backed (`sessions` table holds a sha256 of the cookie token, 30-day expiry,
+renewed in the last 15 days). Ownership is enforced in exactly two places — the shared API handler
+in `src/lib/server/api.ts` and the world layout — because every other table is `world_id`-scoped.
+Worlds created before accounts existed are adopted by the first account that signs in.
+
 ## Stack
 
 SvelteKit · Tailwind CSS v4 (CSS-first `@theme`, three `data-theme`s) · Postgres via Drizzle ·

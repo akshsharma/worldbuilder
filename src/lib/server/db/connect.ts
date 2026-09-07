@@ -27,8 +27,11 @@ export async function connectDb(opts: {
 		return { db, close: () => client.end() };
 	}
 	const dataDir = opts.pgliteDir ?? './.data/pglite';
-	mkdirSync(dataDir, { recursive: true });
-	acquirePgliteLock(dataDir);
+	const inMemory = dataDir.startsWith('memory://');
+	if (!inMemory) {
+		mkdirSync(dataDir, { recursive: true });
+		acquirePgliteLock(dataDir);
+	}
 	const client = new PGlite(dataDir);
 	const db = drizzlePglite(client, { schema });
 	await migratePglite(db, { migrationsFolder });
@@ -36,7 +39,7 @@ export async function connectDb(opts: {
 		db,
 		close: async () => {
 			await client.close();
-			releasePgliteLock(dataDir);
+			if (!inMemory) releasePgliteLock(dataDir);
 		}
 	};
 }

@@ -29,14 +29,57 @@ const jsonObject = <T extends object>(name: string) =>
 		.default(sql`'{}'::jsonb`);
 const userEditedFields = () => jsonArray<string>('user_edited_fields').notNull();
 
-// ---------- ROOT ----------
-export const worlds = pgTable('worlds', {
+// ---------- USERS & SESSIONS ----------
+export const users = pgTable('users', {
 	id: serial('id').primaryKey(),
+	email: text('email'),
 	name: text('name').notNull(),
-	genreTags: jsonArray<string>('genre_tags'),
-	toneNotes: text('tone_notes'),
+	avatarUrl: text('avatar_url'),
 	createdAt: timestamp('created_at', { withTimezone: true }).defaultNow()
 });
+
+export const oauthAccounts = pgTable(
+	'oauth_accounts',
+	{
+		provider: text('provider').notNull(),
+		providerUserId: text('provider_user_id').notNull(),
+		userId: integer('user_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' })
+	},
+	(t) => [
+		primaryKey({ columns: [t.provider, t.providerUserId] }),
+		index('idx_oauth_accounts_user').on(t.userId)
+	]
+);
+
+export const sessions = pgTable(
+	'sessions',
+	{
+		/** sha256 of the cookie token — the raw token never touches the database. */
+		id: text('id').primaryKey(),
+		userId: integer('user_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		expiresAt: timestamp('expires_at', { withTimezone: true }).notNull()
+	},
+	(t) => [index('idx_sessions_user').on(t.userId)]
+);
+
+// ---------- ROOT ----------
+export const worlds = pgTable(
+	'worlds',
+	{
+		id: serial('id').primaryKey(),
+		/** Nullable only for rows created before accounts existed; claimed by the first user. */
+		ownerId: integer('owner_id').references(() => users.id, { onDelete: 'cascade' }),
+		name: text('name').notNull(),
+		genreTags: jsonArray<string>('genre_tags'),
+		toneNotes: text('tone_notes'),
+		createdAt: timestamp('created_at', { withTimezone: true }).defaultNow()
+	},
+	(t) => [index('idx_worlds_owner').on(t.ownerId)]
+);
 
 // ---------- PANTHEON ----------
 export const deities = pgTable('deities', {
@@ -489,6 +532,8 @@ export const generationLog = pgTable('generation_log', {
 });
 
 export type World = typeof worlds.$inferSelect;
+export type User = typeof users.$inferSelect;
+export type Session = typeof sessions.$inferSelect;
 export type Deity = typeof deities.$inferSelect;
 export type Calendar = typeof calendars.$inferSelect;
 export type HolyDay = typeof holyDays.$inferSelect;

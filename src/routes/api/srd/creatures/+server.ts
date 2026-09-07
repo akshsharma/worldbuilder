@@ -1,11 +1,13 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
 import { getDb } from '$lib/server/db';
 import { searchSrdCreatures, srdCatalogStats } from '$lib/server/services/srd';
-import { toResponse } from '$lib/server/api';
+import { requireUser, toResponse } from '$lib/server/api';
 
 /** GET /api/srd/creatures?q=&cr=&crMin=&crMax=&type=&version=&limit= */
-export const GET: RequestHandler = async ({ url }) => {
+export const GET: RequestHandler = async (event) => {
 	try {
+		requireUser(event);
+		const { url } = event;
 		const db = await getDb();
 		const p = url.searchParams;
 		const num = (k: string) => (p.get(k) ? Number(p.get(k)) : undefined);
