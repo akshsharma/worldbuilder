@@ -40,6 +40,8 @@
 	--color-map-bg: #141721;
 	--color-map-plate: #171a24;
 	--color-ink-halo: rgba(10, 11, 17, 0.85);
+	--color-popover: rgba(18, 19, 29, 0.96);
+	--color-popover-border: rgba(255, 255, 255, 0.16);
 
 	--radius-base: 14px;
 	--radius-card: 13px;
@@ -87,6 +89,8 @@
 	--color-map-bg: #dedfe3;
 	--color-map-plate: #ffffff;
 	--color-ink-halo: rgba(255, 255, 255, 0.9);
+	--color-popover: #ffffff;
+	--color-popover-border: rgba(0, 0, 0, 0.16);
 	--radius-base: 10px;
 	--radius-card: 9px;
 	--radius-row: 7px;
@@ -130,6 +134,8 @@
 	--color-map-bg: #241a0f;
 	--color-map-plate: #2c2013;
 	--color-ink-halo: rgba(34, 25, 15, 0.9);
+	--color-popover: #2c2013;
+	--color-popover-border: rgba(212, 168, 90, 0.55);
 	--radius-base: 2px;
 	--radius-card: 2px;
 	--radius-row: 2px;
@@ -202,6 +208,22 @@
 		background: var(--color-chrome-2);
 		backdrop-filter: blur(var(--sidebar-blur));
 		-webkit-backdrop-filter: blur(var(--sidebar-blur));
+	}
+	/* Menus and palettes that float over content: near-opaque so text never bleeds through. */
+	.popover {
+		background: var(--color-popover);
+		border: 1px solid var(--color-popover-border);
+		backdrop-filter: blur(var(--overlay-blur));
+		-webkit-backdrop-filter: blur(var(--overlay-blur));
+		box-shadow:
+			0 18px 48px rgba(0, 0, 0, 0.45),
+			0 2px 8px rgba(0, 0, 0, 0.3),
+			var(--panel-shadow);
+	}
+	[data-theme='light'] .popover {
+		box-shadow:
+			0 14px 36px rgba(0, 0, 0, 0.14),
+			0 2px 6px rgba(0, 0, 0, 0.08);
 	}
 	.overlay {
 		background: var(--color-chrome);

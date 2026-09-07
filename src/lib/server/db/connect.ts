@@ -8,7 +8,8 @@ import { migrate as migratePg } from 'drizzle-orm/postgres-js/migrator';
 import { migrate as migratePglite } from 'drizzle-orm/pglite/migrator';
 import { PGlite } from '@electric-sql/pglite';
 import postgres from 'postgres';
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import * as schema from './schema.ts';
 
 export type Db = PostgresJsDatabase<typeof schema> | PgliteDatabase<typeof schema>;
@@ -27,8 +28,62 @@ export async function connectDb(opts: {
 	}
 	const dataDir = opts.pgliteDir ?? './.data/pglite';
 	mkdirSync(dataDir, { recursive: true });
+	acquirePgliteLock(dataDir);
 	const client = new PGlite(dataDir);
 	const db = drizzlePglite(client, { schema });
 	await migratePglite(db, { migrationsFolder });
-	return { db, close: () => client.close() };
+	return {
+		db,
+		close: async () => {
+			await client.close();
+			releasePgliteLock(dataDir);
+		}
+	};
+}
+
+/**
+ * PGlite is strictly single-process: a second process opening the same data
+ * directory corrupts it. Refuse loudly instead, unless the lock holder is dead.
+ */
+function acquirePgliteLock(dataDir: string) {
+	const lockPath = join(dataDir, '.worldbuilder.lock');
+	if (existsSync(lockPath)) {
+		const pid = Number(readFileSync(lockPath, 'utf8').trim());
+		if (pid && pid !== process.pid && isAlive(pid)) {
+			throw new Error(
+				`The embedded database at ${dataDir} is already open by process ${pid} (another dev server or import?). ` +
+					'Stop that process first, or set DATABASE_URL to use a shared Postgres.'
+			);
+		}
+	}
+	writeFileSync(lockPath, String(process.pid));
+	const release = () => releasePgliteLock(dataDir);
+	process.once('exit', release);
+	process.once('SIGINT', () => {
+		release();
+		process.exit(130);
+	});
+	process.once('SIGTERM', () => {
+		release();
+		process.exit(143);
+	});
+}
+
+function releasePgliteLock(dataDir: string) {
+	const lockPath = join(dataDir, '.worldbuilder.lock');
+	try {
+		if (existsSync(lockPath) && Number(readFileSync(lockPath, 'utf8').trim()) === process.pid)
+			rmSync(lockPath);
+	} catch {
+		/* best effort */
+	}
+}
+
+function isAlive(pid: number): boolean {
+	try {
+		process.kill(pid, 0);
+		return true;
+	} catch {
+		return false;
+	}
 }

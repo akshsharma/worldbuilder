@@ -78,20 +78,41 @@
 			<span class="text-[10px] text-text-dim">▾</span>
 		</button>
 		{#if switcherOpen}
+			<button
+				type="button"
+				class="fixed inset-0 z-30 cursor-default"
+				aria-label="Close world menu"
+				onclick={() => (switcherOpen = false)}
+			></button>
 			<div
-				class="overlay absolute top-[38px] left-0 flex min-w-[220px] flex-col gap-[2px] rounded-[var(--radius-control)] p-[6px] shadow-xl"
+				class="popover absolute top-[38px] left-0 z-40 flex min-w-[240px] flex-col gap-[2px] rounded-[var(--radius-control)] p-[6px]"
+				role="menu"
 			>
+				<span class="eyebrow px-[10px] pt-[6px] pb-[4px]">Worlds · {worlds.length}</span>
 				{#each worlds as w (w.id)}
 					<a
 						href="/worlds/{w.id}"
-						class="rounded-[7px] px-[10px] py-[7px] text-[12.5px] text-text-primary no-underline hover:bg-surface-hover"
+						role="menuitem"
+						class="flex items-center gap-[9px] rounded-[7px] px-[10px] py-[8px] text-[12.5px] text-text-primary no-underline hover:bg-surface-hover"
 						class:bg-surface-hover={w.id === activeWorldId}
-						onclick={() => (switcherOpen = false)}>{w.name}</a
+						class:font-medium={w.id === activeWorldId}
+						onclick={() => (switcherOpen = false)}
 					>
+						<span
+							class="dot"
+							style="background: {w.id === activeWorldId
+								? 'var(--color-accent-2)'
+								: 'var(--color-empty-dot)'}"
+						></span>
+						<span class="flex-1 truncate">{w.name}</span>
+						{#if w.id === activeWorldId}<span class="mono text-[10px] text-text-dim">current</span
+							>{/if}
+					</a>
 				{/each}
 				<a
 					href="/new"
-					class="mt-1 rounded-[7px] border-t border-border-soft px-[10px] py-[7px] text-[12px] text-text-muted no-underline hover:text-text-primary"
+					role="menuitem"
+					class="mt-1 border-t border-border-soft px-[10px] pt-[9px] pb-[6px] text-[12px] text-text-muted no-underline hover:text-text-primary"
 					onclick={() => (switcherOpen = false)}>+ New world</a
 				>
 			</div>
@@ -144,7 +165,7 @@
 			onclick={() => (searchOpen = false)}
 		></button>
 		<div
-			class="overlay relative flex w-[520px] max-w-[92vw] flex-col gap-[6px] rounded-[var(--radius-base)] p-[10px] shadow-2xl"
+			class="popover relative flex w-[520px] max-w-[92vw] flex-col gap-[6px] rounded-[var(--radius-base)] p-[10px]"
 		>
 			<!-- svelte-ignore a11y_autofocus -->
 			<input

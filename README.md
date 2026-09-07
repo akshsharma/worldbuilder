@@ -25,6 +25,10 @@ pnpm dev
 That's it. With no `DATABASE_URL` set, the app uses an embedded Postgres (PGlite) stored in
 `.data/pglite` and applies the Drizzle migrations on first start.
 
+PGlite is strictly single-process: run **one** dev server (or import) at a time against it. The
+connector holds a lock file and refuses a second opener with a clear error rather than letting two
+processes corrupt the directory. If you need several processes, point them at a real Postgres.
+
 To use real Postgres instead:
 
 ```bash
