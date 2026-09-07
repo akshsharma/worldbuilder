@@ -57,13 +57,23 @@ an OAuth provider by setting its env vars; the callback URL is
 ```
 GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET     # GitHub OAuth app
 GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET     # Google OAuth client (web)
-AUTH_DEV_LOGIN=true                          # local-only "dev" account, never in production
+AUTH_DEV_LOGIN=true                          # local-only "dev" account; ignored (and fatal) in production builds
 ```
 
 Sessions are database-backed (`sessions` table holds a sha256 of the cookie token, 30-day expiry,
 renewed in the last 15 days). Ownership is enforced in exactly two places — the shared API handler
 in `src/lib/server/api.ts` and the world layout — because every other table is `world_id`-scoped.
 Worlds created before accounts existed are adopted by the first account that signs in.
+
+### Branches and the dev account
+
+- `main` deploys. It has no dev account: the flag isn't set anywhere in the repo, and even if it
+  were set in a deployment environment, a production build refuses to start the login page rather
+  than expose a passwordless account (the provider is compiled out of anything but `vite dev`).
+- `dev` is for local work. It commits a `.env.development` with `AUTH_DEV_LOGIN=true`, which Vite
+  loads only under `pnpm dev`, so a checkout of `dev` gets the "Local dev account" button with no
+  setup. Merging `dev` into `main` is safe for the same reason: `.env.development` is never read by
+  `vite build`.
 
 ## Stack
 

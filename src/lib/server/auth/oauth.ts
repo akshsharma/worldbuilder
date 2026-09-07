@@ -5,6 +5,7 @@
  */
 import { createHash, randomBytes } from 'node:crypto';
 import { env } from '$env/dynamic/private';
+import { dev as isDevServer } from '$app/environment';
 
 export type ProviderId = 'github' | 'google' | 'dev';
 export type Profile = {
@@ -167,7 +168,15 @@ export function availableProviders(): Provider[] {
 		list.push(github(env.GITHUB_CLIENT_ID, env.GITHUB_CLIENT_SECRET));
 	if (env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET)
 		list.push(google(env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET));
-	if (env.AUTH_DEV_LOGIN === 'true') list.push(dev());
+	if (env.AUTH_DEV_LOGIN === 'true') {
+		// The dev account exists only under `vite dev`. A production build ignores the flag and
+		// fails loudly instead of quietly exposing a passwordless account.
+		if (!isDevServer)
+			throw new Error(
+				'AUTH_DEV_LOGIN is set in a production build. Remove it from the deployment environment.'
+			);
+		list.push(dev());
+	}
 	return list;
 }
 
