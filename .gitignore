@@ -25,3 +25,6 @@ vite.config.ts.timestamp-*
 
 # Local data
 .data
+
+# Committed on the dev branch only: Vite loads this under `pnpm dev`, never in a build.
+!.env.development
