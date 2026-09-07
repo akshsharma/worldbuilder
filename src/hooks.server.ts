@@ -14,6 +14,7 @@ import {
 } from '$lib/server/auth/session';
 
 const PUBLIC_PREFIXES = ['/login', '/auth/'];
+const PUBLIC_EXACT = ['/'];
 
 export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.user = null;
@@ -41,7 +42,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 	}
 
 	const path = event.url.pathname;
-	const isPublic = PUBLIC_PREFIXES.some((p) => path === p || path.startsWith(p));
+	const isPublic =
+		PUBLIC_EXACT.includes(path) || PUBLIC_PREFIXES.some((p) => path === p || path.startsWith(p));
 	if (!event.locals.user && !isPublic) {
 		if (path.startsWith('/api/'))
 			return json({ message: 'Sign in required', code: 'unauthenticated' }, { status: 401 });

@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	let { data, form } = $props();
-	let mode = $state<'login' | 'signup'>('login');
+	// svelte-ignore state_referenced_locally
+	let mode = $state<'login' | 'signup'>(data.initialMode);
 	$effect(() => {
 		if (form?.mode) mode = form.mode;
 	});

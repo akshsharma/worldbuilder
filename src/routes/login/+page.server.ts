@@ -23,7 +23,9 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	return {
 		providers: availableProviders().map((p) => ({ id: p.id, label: p.label })),
 		next: url.searchParams.get('next') ?? '',
-		error: url.searchParams.get('error') ?? ''
+		error: url.searchParams.get('error') ?? '',
+		initialMode:
+			url.searchParams.get('mode') === 'signup' ? ('signup' as const) : ('login' as const)
 	};
 };
 
