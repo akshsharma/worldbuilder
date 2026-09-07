@@ -21,10 +21,17 @@ export async function connectDb(opts: {
 }): Promise<{ db: Db; close: () => Promise<void> }> {
 	const migrationsFolder = opts.migrationsFolder ?? 'drizzle';
 	if (opts.url) {
-		const client = postgres(opts.url);
+		const client = postgres(opts.url, { prepare: false });
 		const db = drizzlePg(client, { schema });
-		await migratePg(db, { migrationsFolder });
+		// Serverless bundles don't ship the drizzle/ folder; there, migrations run at build time
+		// (`pnpm db:migrate`) and the runtime skips this step.
+		if (existsSync(migrationsFolder)) await migratePg(db, { migrationsFolder });
 		return { db, close: () => client.end() };
+	}
+	if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+		throw new Error(
+			'DATABASE_URL is not set. The embedded PGlite database only works on a persistent disk; on serverless hosting set DATABASE_URL to a Postgres (e.g. Neon or Vercel Postgres).'
+		);
 	}
 	const dataDir = opts.pgliteDir ?? './.data/pglite';
 	const inMemory = dataDir.startsWith('memory://');

@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitest/config';
 import tailwindcss from '@tailwindcss/vite';
-import adapter from '@sveltejs/adapter-node';
+import adapterNode from '@sveltejs/adapter-node';
+import adapterVercel from '@sveltejs/adapter-vercel';
 import { sveltekit } from '@sveltejs/kit/vite';
 
 export default defineConfig({
@@ -14,7 +15,8 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter(),
+			// Vercel builds get Vercel's output; everything else gets a self-hostable Node server in build/.
+			adapter: process.env.VERCEL ? adapterVercel({ runtime: 'nodejs22.x' }) : adapterNode(),
 			typescript: {
 				config: (config) => {
 					config.include.push('../drizzle.config.ts');

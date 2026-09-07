@@ -75,6 +75,24 @@ Worlds created before accounts existed are adopted by the first account that sig
   setup. Merging `dev` into `main` is safe for the same reason: `.env.development` is never read by
   `vite build`.
 
+## Deploying
+
+**Vercel.** The build auto-selects `@sveltejs/adapter-vercel` when `VERCEL` is set, and the
+`vercel-build` script runs the Drizzle migrations against `DATABASE_URL` before building (the
+serverless bundle can't run them at request time). Set these environment variables in the project:
+
+```
+DATABASE_URL          required — Neon / Vercel Postgres / any Postgres (PGlite needs a persistent disk)
+ANTHROPIC_API_KEY     optional — enables generation
+GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET, GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET   optional
+```
+
+Never set `AUTH_DEV_LOGIN` there. Register the OAuth callback as `https://<your-domain>/auth/<provider>/callback`.
+
+**Self-hosting.** `pnpm build` without `VERCEL` produces a Node server in `build/`
+(`node build/index.js`, honouring `PORT` and `ORIGIN`). Migrations run automatically on first
+connect in that mode, and the embedded PGlite works there if you don't want to run Postgres.
+
 ## Stack
 
 SvelteKit · Tailwind CSS v4 (CSS-first `@theme`, three `data-theme`s) · Postgres via Drizzle ·
