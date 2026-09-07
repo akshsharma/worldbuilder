@@ -30,13 +30,19 @@ const jsonObject = <T extends object>(name: string) =>
 const userEditedFields = () => jsonArray<string>('user_edited_fields').notNull();
 
 // ---------- USERS & SESSIONS ----------
-export const users = pgTable('users', {
-	id: serial('id').primaryKey(),
-	email: text('email'),
-	name: text('name').notNull(),
-	avatarUrl: text('avatar_url'),
-	createdAt: timestamp('created_at', { withTimezone: true }).defaultNow()
-});
+export const users = pgTable(
+	'users',
+	{
+		id: serial('id').primaryKey(),
+		email: text('email'),
+		name: text('name').notNull(),
+		avatarUrl: text('avatar_url'),
+		/** scrypt hash; null for OAuth-only accounts. */
+		passwordHash: text('password_hash'),
+		createdAt: timestamp('created_at', { withTimezone: true }).defaultNow()
+	},
+	(t) => [uniqueIndex('idx_users_email_lower').on(sql`lower(${t.email})`)]
+);
 
 export const oauthAccounts = pgTable(
 	'oauth_accounts',

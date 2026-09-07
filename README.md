@@ -50,8 +50,8 @@ ANTHROPIC_API_KEY="sk-ant-..."
 ## Accounts & sign-in
 
 Every world belongs to the account that created it; nobody else can list, open, edit, or delete it
-(other users get a 404, not a 403, so ids don't leak). Sign-in is OAuth only — there are no
-passwords. Enable a provider by setting its env vars; the callback URL is
+(other users get a 404, not a 403, so ids don't leak). Sign in with email + password (scrypt-hashed, unique email, throttled attempts) or OAuth. Enable
+an OAuth provider by setting its env vars; the callback URL is
 `{origin}/auth/{provider}/callback`:
 
 ```

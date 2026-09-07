@@ -4,7 +4,13 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { connectDb, type Db } from '../db/connect.ts';
-import { upsertOAuthUser, claimOrphanWorlds } from './users.ts';
+import {
+	upsertOAuthUser,
+	claimOrphanWorlds,
+	registerWithPassword,
+	authenticateWithPassword,
+	CredentialsError
+} from './users.ts';
 import { createWorld, deleteWorld, getOwnedWorld, listWorlds, updateWorld } from './worlds.ts';
 import { createEntity, listEntities } from './entities.ts';
 import { createSession, invalidateSession, validateSessionToken } from '../auth/session.ts';
@@ -80,6 +86,47 @@ describe('ownership at the world boundary', () => {
 		});
 		expect(impostor.id).not.toBe(alice.id);
 		expect(await listWorlds(db, impostor.id)).toEqual([]);
+	});
+
+	it('email + password accounts: unique email, generic failure, no OAuth auto-link', async () => {
+		const carol = await registerWithPassword(db, {
+			email: 'Carol@Example.com ',
+			password: 'a-long-passphrase',
+			name: ''
+		});
+		expect(carol.email).toBe('carol@example.com');
+		expect(carol.name).toBe('carol');
+		expect(carol.passwordHash).toMatch(/^scrypt\$/);
+		expect(
+			(
+				await authenticateWithPassword(db, {
+					email: 'carol@example.com',
+					password: 'a-long-passphrase'
+				})
+			).id
+		).toBe(carol.id);
+		await expect(
+			authenticateWithPassword(db, { email: 'carol@example.com', password: 'wrong-passphrase' })
+		).rejects.toThrow('Invalid email or password');
+		await expect(
+			authenticateWithPassword(db, { email: 'nobody@example.com', password: 'a-long-passphrase' })
+		).rejects.toThrow('Invalid email or password');
+		await expect(
+			registerWithPassword(db, { email: 'carol@example.com', password: 'another-passphrase' })
+		).rejects.toBeInstanceOf(CredentialsError);
+		await expect(
+			registerWithPassword(db, { email: 'short@example.com', password: 'short' })
+		).rejects.toThrow('at least 10');
+		// an OAuth login reporting Carol's email gets its own account, not hers
+		const viaGithub = await upsertOAuthUser(db, 'github', {
+			providerUserId: '77',
+			email: 'carol@example.com',
+			name: 'C',
+			avatarUrl: null
+		});
+		expect(viaGithub.id).not.toBe(carol.id);
+		expect(viaGithub.email).toBeNull();
+		expect(await listWorlds(db, viaGithub.id)).toEqual([]);
 	});
 
 	it('sessions resolve to their user and die on sign-out', async () => {
